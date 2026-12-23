@@ -32,10 +32,10 @@ export interface Page { url: string; title: string; text: string }
 
 export interface Fact { id: string; claim: string; quote: string; url: string }
 
-/** What the reader needs to actually go. Printed as a strip under the pick. */
-export interface PickDetails { when: string; where: string; price: string; book: string }
+/** What the reader needs to actually go. Printed as lines under the entry's heading. */
+export interface PickDetails { when: string; where: string; price: string; book: string; bestFor?: string; lineup?: string }
 
-export interface Place { name: string; area: string; why: string; urls: string[]; details?: PickDetails }
+export interface Place { name: string; area: string; why: string; urls: string[]; details?: PickDetails; photo?: Photo }
 
 /** A picture we hold in public/, with the credit its licence requires. */
 export interface Photo { image: string; alt: string; credit: string; source: string }

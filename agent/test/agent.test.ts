@@ -16,12 +16,12 @@ type Mods = typeof import("../research") & typeof import("../check") & typeof im
 let m: Mods;
 before(async () => {
   fs.mkdirSync("public/images/london", { recursive: true });
-  fs.writeFileSync("public/images/london/x.jpg", "jpeg");
+  for (const f of ["x", ...Array(10).keys()]) fs.writeFileSync(`public/images/london/${f}.jpg`, "jpeg");
   m = Object.assign({}, await import("../research"), await import("../check"), await import("../plan"), await import("../publish"), await import("../desk")) as Mods;
 });
 
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-const NAMES = ["Alder Cafe", "Birch Kitchen", "Cedar Rooms", "Dogwood Bakery", "Elder Counter"];
+const NAMES = ["Alder Cafe", "Birch Kitchen", "Cedar Rooms", "Dogwood Bakery", "Elder Counter", "Fir Canteen", "Gorse Grill", "Hazel House", "Ivy Oven", "Juniper Stand"];
 const SITES = ["https://one.example.com/a", "https://www.two.org/list", "https://three.co.uk/eat", "https://four.net/guide", "https://five.eu/food"];
 
 function rawPack() {
@@ -43,14 +43,14 @@ function draft(over: Partial<Draft> = {}): Draft {
   const links = SITES.map((u, i) => `[Source ${["A", "B", "C", "D", "E"][i]}](${u})`).join(" and ");
   return {
     title: "Cheap Lunch in Peckham", subtitle: "Five rooms", seoTitle: "Cheap Lunch in Peckham", seoDescription: "Where to eat for less.", excerpt: "Lunch, sorted.",
-    body: `Start at ${NAMES.join(", ")}. The first costs £11.50. ${links}.\n\n## Where first\n\n${filler(500, "alpha")}\n\nSee [London](/london) and [our pubs](/articles/top-30-pubs-in-london).\n\n## Where next\n\n${filler(500, "beta")}\n\n## How we chose\n\nResearched from published sources, checked today.`,
+    body: `Start at ${NAMES.join(", ")}. The first costs £11.50. ${links}. ${filler(100, "intro")}.\n\n## Where first\n\n${filler(700, "alpha")}\n\nSee [London](/london) and [our pubs](/articles/top-30-pubs-in-london).\n\n## Where next\n\n${filler(700, "beta")}\n\n## How we chose\n\nResearched from published sources, checked today.`,
     faq: [{ q: "What does lunch cost?", a: "From £11.50." }], picks: NAMES, ...over,
   };
 }
 const PHOTO: Photo = { image: "/images/london/x.jpg", alt: "A cafe", credit: "Jo, CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:X.jpg" };
 function work(over: Partial<Work> = {}): Work {
   return { ...rawPack(), photo: PHOTO, draft: draft(), places: NAMES.map((name) => ({ name, area: "Peckham", why: "lunch", urls: SITES,
-    details: { when: "Daily", where: "20 Orchard Street", price: "£11.50", book: SITES[0] } })), ...over };
+    details: { when: "Daily", where: "20 Orchard Street", price: "£11.50", book: SITES[0], bestFor: "a quick lunch" }, photo: { ...PHOTO, image: `/images/london/${NAMES.indexOf(name)}.jpg` } })), ...over };
 }
 const pack = (over: Partial<Work> = {}) => m.packFrom(work(over));
 const LINKS = [{ href: "/london", title: "London" }, { href: "/articles/top-30-pubs-in-london", title: "Pubs" }];
@@ -122,15 +122,28 @@ test("a run spreads itself across formats", () => {
 /** A draft that also satisfies the craft rules. */
 function crafted(over: Partial<Draft> = {}): Draft {
   const base = draft();
-  const picks = NAMES.map((name, i) => `### ${name}\n\n[[pick: ${name}]]\n\n${filler(60, `pick${i}`)}`).join("\n\n");
+  const picks = NAMES.map((name, i) => `### ${name}\n\n[[pick: ${name}]]\n\n${filler(100, `pick${"abcdefghij"[i]}`)}`).join("\n\n");
   return { ...base, body: base.body.replace("See [London]", "There is plenty more in our wider guide to [London]").replace("Researched from published sources, checked today.", "Researched today from the published pages of each place.").replace("## Where next", `${picks}\n\n## Where next`), ...over };
 }
-const craft = (d: Partial<Draft> = {}, w: Partial<Work> = {}) => m.craftProblems(crafted(d), pack(w), "photo" in w ? w.photo : PHOTO).join("\n");
+const craft = (d: Partial<Draft> = {}, w: Partial<Work> = {}) => m.craftProblems(idea(), crafted(d), pack(w), "photo" in w ? w.photo : PHOTO).join("\n");
 const withDetails = (details: object) => ({ places: work().places.map((p) => ({ ...p, details: { ...p.details!, ...details } })) });
 
 test("a crafted draft passes every rule", async () => assert.deepEqual(await m.deskCheck(idea(), work({ draft: crafted() })), []));
 test("no photo, no piece", () => assert.match(craft({}, { photo: undefined }), /No photo/));
 test("a pick needs a real price", () => assert.match(craft({}, withDetails({ price: "Check with the venue" })), /no actual price/));
+test("an unannounced price is fine when it is said plainly, but not for most of the list", () => {
+  const places = (n: number) => ({ places: work().places.map((p, i) => i < n ? { ...p, details: { ...p.details!, price: "Not announced yet" } } : p) });
+  assert.equal(craft({}, places(4)), "");
+  assert.match(craft({}, places(6)), /no price. Over half/);
+});
+test("thin entries, missing photos and repeated openings are caught", () => {
+  const thin = crafted().body.replace(filler(100, "picka"), filler(60, "picka"));
+  assert.match(craft({ body: thin }), /Alder Cafe: only 60 words/);
+  assert.match(craft({}, { places: work().places.map(({ photo, ...p }) => { void photo; return p; }) }), /Only 0 entries have a photo/);
+  assert.match(craft({}, { places: work().places.map((p) => ({ ...p, photo: PHOTO })) }), /same photo/);
+  assert.match(craft({}, withDetails({ bestFor: "" })), /best for/);
+  assert.match(craft({ body: crafted().body.replaceAll(/pick[a-j](\w\w) pick[a-j](\w\w) /g, "same words $1 $2 ") }), /opens the same way/);
+});
 test("a pick must link past the round-ups", () => {
   const w = work(); const urls = [...SITES, "https://londonist.com/x"];
   assert.match(craft({}, { places: w.places.map((p) => ({ ...p, urls, details: { ...p.details!, book: "https://londonist.com/x" } })) }), /round-up/);
@@ -138,7 +151,7 @@ test("a pick must link past the round-ups", () => {
 });
 test("passing the work to the reader and verbal tics are caught", () => {
   assert.match(craft({ excerpt: "Check with the venue for prices." }), /Passes the work/);
-  assert.match(craft({ body: `${crafted().body}\n\nIf you like it, stay. If you hate it, leave. If you must, run.` }), /Tic: 3 sentences starting/);
+  assert.match(craft({ body: `${crafted().body}\n\nIf you like it, stay. If you hate it, leave. If you must, run. If you can, sing. If you dare, dance.` }), /Tic: 5 sentences starting/);
   assert.match(craft({ body: `${crafted().body}\n\nYou know who you are.` }), /one-line paragraphs/);
 });
 test("one vote per website, and no unsourced facts", async () => {
@@ -149,7 +162,9 @@ test("one vote per website, and no unsourced facts", async () => {
 test("the page it writes compiles, loads and carries the credit", async () => {
   const mdx = m.toMdx(idea(), crafted(), pack(), PHOTO);
   await (await import("@mdx-js/mdx")).compile(mdx);
-  assert.equal((mdx.match(/<PickFacts /g) ?? []).length, 5);
+  assert.equal((mdx.match(/<PickFacts /g) ?? []).length, 10);
+  assert.equal((mdx.match(/<PickTop /g) ?? []).length, 10);
+  assert.ok(mdx.indexOf("<JumpList ") < mdx.indexOf("<PickTop ") && mdx.includes('"anchor":"alder-cafe"'));
   m.publish(idea(), crafted(), pack(), PHOTO);
   const { getArticleBySlug } = await import("../../src/lib/articles");
   assert.equal(getArticleBySlug("cheap-lunch-in-peckham")?.imageCredit, "Jo, CC BY 4.0");

@@ -5,7 +5,7 @@
  *   pnpm desk check <slug> <work.json>   run every rule on a draft
  *   pnpm desk file <slug> <work.json>    check, then write the page
  *   pnpm desk hold <slug> <reason>  park a piece that is not good enough
- * work.json: { facts: [{claim, quote, url}], places: [{name, area, why, urls, details: {when, where, price, book}}],
+ * work.json: { facts: [{claim, quote, url}], places: [{name, area, why, urls, details: {when, where, price, book, bestFor, lineup}, photo: {image, alt, credit, source}}],
  *   gaps: [], photo: {image, alt, credit, source}, draft: {...} }
  */
 import fs from "node:fs";
@@ -46,7 +46,7 @@ export async function deskCheck(idea: Idea, work: Work): Promise<string[]> {
   const pack = packFrom(work);
   const problems = [...pack.rejected, ...packProblems(idea, pack)];
   if (!work.draft) return [...problems, "No draft"];
-  return [...problems, ...(await ruleProblems(idea, work.draft, pack, linkTargets(idea))), ...craftProblems(work.draft, pack, work.photo)];
+  return [...problems, ...(await ruleProblems(idea, work.draft, pack, linkTargets(idea))), ...craftProblems(idea, work.draft, pack, work.photo)];
 }
 
 function brief(idea: Idea) {

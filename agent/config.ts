@@ -16,45 +16,49 @@ export interface FormatSpec {
   minPlaces: number;
   /** Different websites that must name a place before it counts as popular. */
   minMentions: number;
+  /** Words each entry needs. The benchmark is a Condé Nast Traveller gallery: 100 to 130 each. */
+  minPickWords: number;
+  /** Share of entries that must open with their own photo. */
+  pickPhotos: number;
   category: string;
   brief: string;
 }
 
 export const FORMATS: Record<Format, FormatSpec> = {
   gigs: {
-    weekly: 10, minWords: 450, maxWords: 1000, minFacts: 10, minDomains: 3, minPlaces: 4, minMentions: 1, category: "Music",
+    weekly: 10, minWords: 1200, maxWords: 3000, minFacts: 10, minDomains: 3, minPlaces: 8, minMentions: 1, minPickWords: 90, pickPhotos: 0.4, category: "Music",
     brief: "Upcoming gigs worth leaving the house for: one scene, venue type, neighbourhood or stretch of dates. Say who each night suits and why it made the cut. Dates, venue and price for each, where sourced.",
   },
   festivals: {
-    weekly: 4, minWords: 500, maxWords: 1200, minFacts: 10, minDomains: 3, minPlaces: 3, minMentions: 1, category: "Music",
+    weekly: 4, minWords: 2000, maxWords: 3800, minFacts: 10, minDomains: 3, minPlaces: 14, minMentions: 1, minPickWords: 95, pickPhotos: 1, category: "Music",
     brief: "Upcoming festivals (music, film, food, books, art). What each is actually for, what it costs, how to get there, and who should skip it.",
   },
   openings: {
-    weekly: 8, minWords: 450, maxWords: 1000, minFacts: 8, minDomains: 2, minPlaces: 1, minMentions: 2, category: "Food & Drink",
+    weekly: 8, minWords: 900, maxWords: 2400, minFacts: 8, minDomains: 2, minPlaces: 1, minMentions: 2, minPickWords: 90, pickPhotos: 0, category: "Food & Drink",
     brief: "New places: restaurants, bars, shops, galleries, venues opened in roughly the last three months or with a confirmed opening date. What is new about it, who is behind it, what to order or see, what it costs.",
   },
   "best-places": {
-    weekly: 14, minWords: 700, maxWords: 1700, minFacts: 16, minDomains: 5, minPlaces: 5, minMentions: 3, category: "Food & Drink",
+    weekly: 14, minWords: 1500, maxWords: 3600, minFacts: 16, minDomains: 5, minPlaces: 10, minMentions: 3, minPickWords: 95, pickPhotos: 0.6, category: "Food & Drink",
     brief: "Best places for one specific need (a cheap lunch in Peckham, a first date in Malasaña). Start from what is popular across many independent sources, then choose and argue.",
   },
   neighbourhood: {
-    weekly: 4, minWords: 1000, maxWords: 2400, minFacts: 14, minDomains: 5, minPlaces: 5, minMentions: 2, category: "Travel",
+    weekly: 4, minWords: 1500, maxWords: 3600, minFacts: 14, minDomains: 5, minPlaces: 6, minMentions: 2, minPickWords: 110, pickPhotos: 0.6, category: "Travel",
     brief: "Best neighbourhoods for one kind of person or day, or one neighbourhood in depth. What it costs, how to get there, where to eat and drink, what has changed, and who would hate it.",
   },
   weekend: {
-    weekly: 3, minWords: 500, maxWords: 1100, minFacts: 12, minDomains: 4, minPlaces: 5, minMentions: 1, category: "Culture",
+    weekly: 3, minWords: 1300, maxWords: 3200, minFacts: 12, minDomains: 4, minPlaces: 10, minMentions: 1, minPickWords: 85, pickPhotos: 0.4, category: "Culture",
     brief: "What to do this weekend in the city: a tight edit across music, film, art, food and free things. Exact dates for everything. This page keeps one URL and is rewritten each week.",
   },
   news: {
-    weekly: 14, minWords: 300, maxWords: 700, minFacts: 6, minDomains: 2, minPlaces: 0, minMentions: 0, category: "Culture",
+    weekly: 14, minWords: 300, maxWords: 700, minFacts: 6, minDomains: 2, minPlaces: 0, minMentions: 0, minPickWords: 90, pickPhotos: 0, category: "Culture",
     brief: "City news people act on: a line-up or tour announced, tickets going on sale, a venue closing or saved, something changing. Lead with what happened and what the reader should do about it. Short.",
   },
   trending: {
-    weekly: 5, minWords: 600, maxWords: 1300, minFacts: 8, minDomains: 3, minPlaces: 0, minMentions: 0, category: "Culture",
+    weekly: 5, minWords: 600, maxWords: 1300, minFacts: 8, minDomains: 3, minPlaces: 0, minMentions: 0, minPickWords: 90, pickPhotos: 0, category: "Culture",
     brief: "Something people are talking about now, in culture, film, style, technology or city life. Explain what happened, then add the angle nobody else has bothered with.",
   },
   feature: {
-    weekly: 3, minWords: 1100, maxWords: 2400, minFacts: 14, minDomains: 5, minPlaces: 0, minMentions: 0, category: "Affairs",
+    weekly: 3, minWords: 1100, maxWords: 2400, minFacts: 14, minDomains: 5, minPlaces: 0, minMentions: 0, minPickWords: 90, pickPhotos: 0, category: "Affairs",
     brief: "A VICE-style explainer on a system, subculture or argument: how it works, who benefits, what it costs. Built only from public reporting and documents. Attribute every opinion that is not ours.",
   },
 };

@@ -15,4 +15,4 @@ The site's one true address is `https://www.locoweekend.com`, matching the Verce
 
 `/api/generate-article` needs `Authorization: Bearer $GENERATE_ARTICLE_KEY` outside local development.
 
-Every piece needs a licensed photo saved in `public/images/london`, and every pick needs a date, address, published price and a link to the venue, organiser or ticket seller. `agent/check.ts` rejects drafts that miss any of these, tell readers to "check with the venue", or lean on verbal tics.
+Guides follow the format of `src/content/articles/london/london-festivals.mdx`: a full introduction, a jump list, then many entries, each with its own photo, practical lines (best for, when, where, line-up, tickets, website) and a paragraph of about 95 to 140 words. Minimum entries, words and photos for each format are in `agent/config.ts`. `agent/check.ts` rejects thinner drafts, entries that open the same way, "check with the venue", missing sources and verbal tics. A price that does not exist yet must be stated as such.
