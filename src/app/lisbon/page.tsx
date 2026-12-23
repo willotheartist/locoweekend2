@@ -19,16 +19,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lisbon · LocoWeekend",
     description: "The Lisbon cluster: wine bars, rooftops, breakfasts, streets, neighbourhoods, bookshops and the city's weekend logic.",
-    url: "https://locoweekend.com/lisbon",
+    url: "https://www.locoweekend.com/lisbon",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Lisbon · LocoWeekend",
     description: "The Lisbon cluster: wine bars, rooftops, breakfasts, streets, neighbourhoods, bookshops and the city's weekend logic.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

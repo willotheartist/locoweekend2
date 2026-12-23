@@ -22,12 +22,12 @@ export const metadata: Metadata = {
     title: "Drinks · LocoWeekend",
     description:
       "Wine bars, listening rooms, hotel pours, corner spots, serious bottles, bad decisions and good nights.",
-    url: "https://locoweekend.com/drinks",
+    url: "https://www.locoweekend.com/drinks",
     siteName: "LocoWeekend",
     type: "website",
     images: [
       {
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
         width: 1200,
         height: 630,
         alt: "LocoWeekend",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     title: "Drinks · LocoWeekend",
     description:
       "Wine bars, listening rooms, hotel pours, corner spots, serious bottles, bad decisions and good nights.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

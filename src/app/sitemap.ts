@@ -1,9 +1,9 @@
 // src/app/sitemap.ts
 import type { MetadataRoute } from "next";
-import { getAllArticles, getArticleHref } from "@/lib/articles";
+import { getAllArticles, getArticleHref, isExpired } from "@/lib/articles";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://locoweekend.com"
+  "https://www.locoweekend.com"
 ).replace(/\/+$/, "");
 
 const now = new Date();
@@ -36,6 +36,7 @@ const staticRoutes: Array<{
   { path: "/grub", priority: 0.7, changeFrequency: "weekly" },
   { path: "/dead-stock", priority: 0.7, changeFrequency: "weekly" },
 
+  { path: "/london", priority: 0.85, changeFrequency: "daily" },
   { path: "/lisbon", priority: 0.8, changeFrequency: "weekly" },
   { path: "/madrid/bars", priority: 0.8, changeFrequency: "weekly" },
   { path: "/madrid", priority: 0.8, changeFrequency: "weekly" },
@@ -78,12 +79,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const articleEntries: MetadataRoute.Sitemap = getAllArticles()
-    .filter((article) => article.slug)
+    .filter((article) => article.slug && !isExpired(article))
     .map((article) => ({
       url: toAbsoluteUrl(getArticleHref(article)),
       lastModified: getArticleLastModified(article),
-      changeFrequency: "monthly",
-      priority: 0.7,
+      changeFrequency: getArticleHref(article).startsWith("/london/") ? ("weekly" as const) : ("monthly" as const),
+      priority: getArticleHref(article).startsWith("/london/") ? 0.9 : 0.7,
     }));
 
   return [...staticEntries, ...articleEntries];

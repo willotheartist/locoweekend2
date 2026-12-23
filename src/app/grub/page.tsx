@@ -22,12 +22,12 @@ export const metadata: Metadata = {
     title: "Grub · LocoWeekend",
     description:
       "After-shift plates, 3am kebabs, corner cafés with opinions. No tasting menu propaganda.",
-    url: "https://locoweekend.com/grub",
+    url: "https://www.locoweekend.com/grub",
     siteName: "LocoWeekend",
     type: "website",
     images: [
       {
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
         width: 1200,
         height: 630,
         alt: "LocoWeekend",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     title: "Grub · LocoWeekend",
     description:
       "After-shift plates, 3am kebabs, corner cafés with opinions. No tasting menu propaganda.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

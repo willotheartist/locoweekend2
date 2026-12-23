@@ -1473,3 +1473,38 @@ dialog::backdrop {
 .collection-lead--text .collection-lead-copy h2 { font-size: clamp(40px, 5vw, 76px); }
 .article-breadcrumb { padding-top: 24px; line-height: 1.8; }
 .article-breadcrumb a:hover, .collection-header nav a:hover { text-decoration: underline; }
+
+.london-nav {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.london-nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.london-nav .eyebrow {
+  width: 52px;
+  margin: 0;
+}
+.london-nav a {
+  border: 1px solid #111;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.london-nav a:hover {
+  background: #111;
+  color: #fff;
+}
+.share-actions .share-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}

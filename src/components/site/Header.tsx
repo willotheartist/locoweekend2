@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 
-const navigation = editorialSections.map(section => [section.title, section.href] as const);
+const navigation = [
+  ["London", "/london"] as const,
+  ...editorialSections.filter(section => section.id !== "business").map(section => [section.title, section.href] as const),
+];
 const moreNavigation = [
   ["The magazine", "/magazine"],
   ["The Sauce", "/the-sauce"],
@@ -14,6 +17,7 @@ const moreNavigation = [
   ["Our picks", "/picks"],
   ["Drinks", "/drinks"],
   ["Guides", "/guides"],
+  ["Business", "/business"],
   ["Lisbon", "/lisbon"],
   ["Madrid", "/madrid"],
 ] as const;

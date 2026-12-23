@@ -5,11 +5,11 @@ import routes from "@/lib/watch-routes.json";
 import styles from "@/components/watch/Watch.module.css";
 const title = "Movies & Series: What to Watch & LocoWeekend Ratings";
 const description = "Find something worth watching. Netflix guides, film and television stories, and LocoWeekend ratings that explain what earns the score.";
-export const metadata: Metadata = { title, description, alternates:{canonical:"/movies-series"}, openGraph:{title,description,url:"https://locoweekend.com/movies-series",type:"website"} };
+export const metadata: Metadata = { title, description, alternates:{canonical:"/movies-series"}, openGraph:{title,description,url:"https://www.locoweekend.com/movies-series",type:"website"} };
 export default function MoviesSeries() {
  const articles=getAllArticles().filter(a=>a.slug in routes);
- const url="https://locoweekend.com/movies-series";
- const schema={"@context":"https://schema.org","@type":"CollectionPage",name:title,url,description,mainEntity:{"@type":"ItemList",itemListElement:articles.map((a,i)=>({"@type":"ListItem",position:i+1,name:a.title,url:`https://locoweekend.com${getArticleHref(a)}`}))}};
+ const url="https://www.locoweekend.com/movies-series";
+ const schema={"@context":"https://schema.org","@type":"CollectionPage",name:title,url,description,mainEntity:{"@type":"ItemList",itemListElement:articles.map((a,i)=>({"@type":"ListItem",position:i+1,name:a.title,url:`https://www.locoweekend.com${getArticleHref(a)}`}))}};
  return <div className="page-shell section-page">
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
  <header className="collection-header"><nav className="eyebrow" aria-label="Breadcrumb"><Link href="/">Home</Link> / <span aria-current="page">Movies &amp; Series</span></nav><h1>Movies &amp; Series</h1><p className="deck">Less scrolling. Better watching.</p></header>

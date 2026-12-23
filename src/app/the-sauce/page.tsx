@@ -19,16 +19,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Sauce · LocoWeekend",
     description: "The freshest LocoWeekend stories, quick hitters, scene pieces and recent dispatches.",
-    url: "https://locoweekend.com/the-sauce",
+    url: "https://www.locoweekend.com/the-sauce",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "The Sauce · LocoWeekend",
     description: "The freshest LocoWeekend stories, quick hitters, scene pieces and recent dispatches.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

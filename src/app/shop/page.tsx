@@ -18,16 +18,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Shop · LocoWeekend",
     description: "Limited prints, zines, tees and collaborations from LocoWeekend.",
-    url: "https://locoweekend.com/shop",
+    url: "https://www.locoweekend.com/shop",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Shop · LocoWeekend",
     description: "Limited prints, zines, tees and collaborations from LocoWeekend.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

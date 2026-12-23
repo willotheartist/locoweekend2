@@ -17,16 +17,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Subscribe · LocoWeekend",
     description: "Subscribe to LocoWeekend for independent culture, city guides and anything interesting.",
-    url: "https://locoweekend.com/subscribe",
+    url: "https://www.locoweekend.com/subscribe",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Subscribe · LocoWeekend",
     description: "Subscribe to LocoWeekend for independent culture, city guides and anything interesting.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

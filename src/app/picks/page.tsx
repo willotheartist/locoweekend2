@@ -27,12 +27,12 @@ export const metadata: Metadata = {
     title: "Picks · LocoWeekend",
     description:
       "The pieces we stand behind. Start here for the best of LocoWeekend.",
-    url: "https://locoweekend.com/picks",
+    url: "https://www.locoweekend.com/picks",
     siteName: "LocoWeekend",
     type: "website",
     images: [
       {
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
         width: 1200,
         height: 630,
         alt: "LocoWeekend",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "Picks · LocoWeekend",
     description:
       "The pieces we stand behind. Start here for the best of LocoWeekend.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

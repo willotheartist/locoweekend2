@@ -7,6 +7,8 @@ const madridBars = JSON.parse(fs.readFileSync(new URL("./src/lib/madrid-bars.jso
 
 const watchRoutes = JSON.parse(fs.readFileSync(new URL("./src/lib/watch-routes.json", import.meta.url), "utf8"));
 
+const londonRoutes = JSON.parse(fs.readFileSync(new URL("./src/lib/london-routes.json", import.meta.url), "utf8"));
+
 const ARTICLES_DIR = path.join(process.cwd(), "src/content/articles");
 
 function getBusinessArticleSlugs() {
@@ -52,7 +54,7 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   reactCompiler: true,
   async redirects() {
-    return [{ source: "/flicks", destination: "/movies-series", permanent: true }, ...Object.entries(watchRoutes).map(([slug, child]) => ({ source: `/articles/${slug}`, destination: `/movies-series/${child}`, permanent: true })), ...Object.entries(madridBars).map(([slug, child]) => ({ source: `/articles/${slug}`, destination: `/madrid/bars/${child}`, permanent: true })), ...getBusinessArticleSlugs().map((slug) => ({
+    return [{ source: "/flicks", destination: "/movies-series", permanent: true }, ...Object.entries(londonRoutes).map(([slug, route]) => ({ source: `/articles/${slug}`, destination: `/london/${route.path}`, permanent: true })), ...Object.entries(watchRoutes).map(([slug, child]) => ({ source: `/articles/${slug}`, destination: `/movies-series/${child}`, permanent: true })), ...Object.entries(madridBars).map(([slug, child]) => ({ source: `/articles/${slug}`, destination: `/madrid/bars/${child}`, permanent: true })), ...getBusinessArticleSlugs().map((slug) => ({
       source: `/articles/${slug}`,
       destination: `/business/${slug}`,
       permanent: true,
