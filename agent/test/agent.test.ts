@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { before, test } from "node:test";
-import type { Draft, Idea, Page, PageMap } from "../types";
+import type { Draft, Idea, PageMap, Photo } from "../types";
+import type { Work } from "../desk";
 
 // Work in a copy of the articles so a test can never write into the real site.
 const repo = process.cwd();
@@ -11,22 +12,18 @@ const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "magazine-"));
 fs.cpSync(path.join(repo, "src/content/articles"), path.join(sandbox, "src/content/articles"), { recursive: true });
 process.chdir(sandbox);
 
-type Mods = typeof import("../research") & typeof import("../check") & typeof import("../plan") & typeof import("../publish")
-  & typeof import("../run") & typeof import("../llm") & typeof import("../text") & typeof import("../write") & typeof import("../photo") & typeof import("../events");
+type Mods = typeof import("../research") & typeof import("../check") & typeof import("../plan") & typeof import("../publish") & typeof import("../desk");
 let m: Mods;
 before(async () => {
-  m = Object.assign({}, await import("../research"), await import("../check"), await import("../plan"), await import("../publish"),
-    await import("../run"), await import("../llm"), await import("../text"), await import("../write"), await import("../photo"), await import("../events")) as Mods;
+  fs.mkdirSync("public/images/london", { recursive: true });
+  fs.writeFileSync("public/images/london/x.jpg", "jpeg");
+  m = Object.assign({}, await import("../research"), await import("../check"), await import("../plan"), await import("../publish"), await import("../desk")) as Mods;
 });
 
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 const NAMES = ["Alder Cafe", "Birch Kitchen", "Cedar Rooms", "Dogwood Bakery", "Elder Counter"];
 const SITES = ["https://one.example.com/a", "https://www.two.org/list", "https://three.co.uk/eat", "https://four.net/guide", "https://five.eu/food"];
 
-function pages(): Page[] {
-  return SITES.map((url, s) => ({ url, title: `Site ${s}`, text: NAMES.map((name, i) =>
-    `${name} serves a plate of the day number${s}${i} for £${11 + i}.50 at ${20 + i} Orchard Street since ${1990 + s}.`).join("\n") }));
-}
 function rawPack() {
   return {
     facts: SITES.flatMap((url, s) => NAMES.map((name, i) => ({ claim: `${name} price`, url,
@@ -50,28 +47,18 @@ function draft(over: Partial<Draft> = {}): Draft {
     faq: [{ q: "What does lunch cost?", a: "From £11.50." }], picks: NAMES, ...over,
   };
 }
+const PHOTO: Photo = { image: "/images/london/x.jpg", alt: "A cafe", credit: "Jo, CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:X.jpg" };
+function work(over: Partial<Work> = {}): Work {
+  return { ...rawPack(), photo: PHOTO, draft: draft(), places: NAMES.map((name) => ({ name, area: "Peckham", why: "lunch", urls: SITES,
+    details: { when: "Daily", where: "20 Orchard Street", price: "£11.50", book: SITES[0] } })), ...over };
+}
+const pack = (over: Partial<Work> = {}) => m.packFrom(work(over));
 const LINKS = [{ href: "/london", title: "London" }, { href: "/articles/top-30-pubs-in-london", title: "Pubs" }];
-const check = (over: Partial<Draft>) => m.ruleProblems(idea(), draft(over), m.verifyPack(rawPack(), pages()), LINKS);
+const check = (over: Partial<Draft>) => m.ruleProblems(idea(), draft(over), pack(), LINKS);
 
-test("facts survive only if their quote is on a page we opened", () => {
-  const raw = rawPack();
-  raw.facts.push({ claim: "invented", url: SITES[0], quote: "Alder Cafe won three Michelin stars last year" });
-  raw.facts.push({ claim: "never opened", url: "https://elsewhere.com/x", quote: "Alder Cafe serves a plate of the day" });
-  raw.places.push({ name: "Phantom Diner", area: "Peckham", why: "made up" });
-  const pack = m.verifyPack(raw, pages());
-  assert.equal(pack.facts.length, 25);
-  assert.equal(pack.rejected.length, 3);
-  assert.ok(!pack.places.some((p) => p.name === "Phantom Diner"));
-});
-
-test("popularity counts websites, not pages, and ignores our own site", () => {
-  const p = [...pages().slice(0, 1), { url: "https://blog.example.com/b", title: "", text: "Alder Cafe again" }, { url: "https://locoweekend.com/x", title: "", text: "Alder Cafe" }];
-  assert.equal(m.verifyPack(rawPack(), p).places[0].mentions, 1);
-});
-
-test("a thin pack is refused before anything is written", () => {
-  assert.equal(m.packProblems(idea(), m.verifyPack(rawPack(), pages())).length, 0);
-  assert.equal(m.packProblems(idea(), m.verifyPack(rawPack(), pages().slice(0, 1))).length, 3);
+test("a thin pack is refused", () => {
+  assert.equal(m.packProblems(idea(), pack()).length, 0);
+  assert.equal(m.packProblems(idea(), m.packFrom({ ...work(), facts: rawPack().facts.slice(0, 5) })).length, 2);
 });
 
 test("a clean draft passes", async () => assert.deepEqual(await check({}), []));
@@ -91,9 +78,7 @@ for (const [name, bad, expected] of [
   test(`rejects ${name}`, async () => assert.match((await check(bad)).join("\n"), expected));
 }
 
-test("rejects text copied from a source or from our own site", async () => {
-  const lifted = "Alder Cafe serves a plate of the day number00 for £11.50 at 20 Orchard Street since 1990";
-  assert.match((await check({ body: `${draft().body}\n\n${lifted}` })).join("\n"), /word for word/);
+test("rejects a rewrite of our own article", async () => {
   const own = fs.readFileSync("src/content/articles/madrid/best-bookshops-in-madrid.mdx", "utf8").split("};")[1].replace(/\]\([^)]*\)/g, "]").replace(/[[\]]/g, "");
   assert.match((await check({ body: own })).join("\n"), /Repeats our own article "Best Bookshops in Madrid"/);
 });
@@ -134,67 +119,38 @@ test("a run spreads itself across formats", () => {
   assert.ok(new Set(m.choose({ ideas, runs: 0 }, ["london", "london", "london"]).map((i) => i.format)).size > 1);
 });
 
-test("event feed becomes verifiable source text and never leaks the key", async () => {
-  process.env.TICKETMASTER_API_KEY = "sekrit";
-  const city = { name: "London", country: "GB", timezone: "", hub: "", languages: "", weekendSlug: "" };
-  const ok = async () => Response.json({ _embedded: { events: [{ name: "Band", url: "https://tm.com/1", dates: { start: { localDate: "2027-01-09", localTime: "19:30:00" } }, _embedded: { venues: [{ name: "EartH" }] } }] } });
-  assert.match((await m.ticketmasterPages(city, 60, ok as typeof fetch))[0].text, /Band, Saturday,? 9 January 2027, 19:30, EartH/);
-  await assert.rejects(m.ticketmasterPages(city, 60, (async () => new Response("", { status: 401 })) as typeof fetch), (e: Error) => !e.message.includes("sekrit"));
-  delete process.env.TICKETMASTER_API_KEY;
-});
-
-/** A stand-in for the API that speaks its real response shapes. */
-function fakeClient(answers: Record<string, unknown[]>) {
-  const calls: string[] = [];
-  const usage = { input_tokens: 1000, output_tokens: 500, server_tool_use: { web_search_requests: 1, web_fetch_requests: 5 } };
-  let paused = false;
-  const client = { messages: {
-    create: async () => ({ content: [{ type: "text", text: "YES" }], usage, stop_reason: "end_turn" }),
-    stream: (params: { tools: { name: string }[]; messages: unknown[] }) => ({ finalMessage: async () => {
-      const name = params.tools[0].name;
-      const fetched = name === "submit_pack" ? pages().map((p, i) => ({ type: "web_fetch_tool_result", tool_use_id: `f${i}`,
-        content: { type: "web_fetch_result", url: p.url, retrieved_at: null, content: { type: "document", title: p.title, citations: null, source: { type: "text", media_type: "text/plain", data: p.text } } } })) : [];
-      if (name === "submit_pack" && !paused) { paused = true; return { content: fetched, usage, stop_reason: "pause_turn" }; }
-      calls.push(name);
-      return { content: [{ type: "tool_use", id: "t", name, input: answers[name].shift() }], usage, stop_reason: "tool_use" };
-    } }),
-  } };
-  return { client: client as never, calls };
+/** A draft that also satisfies the craft rules. */
+function crafted(over: Partial<Draft> = {}): Draft {
+  const base = draft();
+  const picks = NAMES.map((name, i) => `### ${name}\n\n[[pick: ${name}]]\n\n${filler(60, `pick${i}`)}`).join("\n\n");
+  return { ...base, body: base.body.replace("See [London]", "There is plenty more in our wider guide to [London]").replace("Researched from published sources, checked today.", "Researched today from the published pages of each place.").replace("## Where next", `${picks}\n\n## Where next`), ...over };
 }
-const photoFetch = (async (url: string) => String(url).includes("api.php")
-  ? Response.json({ query: { pages: [{ title: "File:x", imageinfo: [{ width: 3000, height: 2000, mime: "image/jpeg", thumburl: "https://upload.wikimedia.org/t.jpg",
-      descriptionurl: "https://commons.wikimedia.org/wiki/File:Rye_Lane_(Peckham).jpg", extmetadata: { LicenseShortName: { value: "CC BY-SA 4.0" }, Artist: { value: "<a href='x'>Jo {Smith}</a>" } } }] }] } })
-  : new Response("jpeg")) as typeof fetch;
+const craft = (d: Partial<Draft> = {}, w: Partial<Work> = {}) => m.craftProblems(crafted(d), pack(w), "photo" in w ? w.photo : PHOTO).join("\n");
+const withDetails = (details: object) => ({ places: work().places.map((p) => ({ ...p, details: { ...p.details!, ...details } })) });
 
-test("whole pipeline: rejects a bad draft, repairs it, files a page that compiles and loads", async () => {
-  const good = { unsupported: [], quality: 8, notes: [] };
-  const { client, calls } = fakeClient({ submit_pack: [rawPack()], submit_draft: [draft({ excerpt: "We ate there." }), draft()], submit_verdict: [good] });
-  const result = await m.producePiece(m.createLlm(client), idea(), [], photoFetch);
-  assert.ok(!Array.isArray(result), String(result));
-  assert.deepEqual(calls, ["submit_pack", "submit_draft", "submit_draft", "submit_verdict"]);
-  const mdx = fs.readFileSync("src/content/articles/london/cheap-lunch-in-peckham.mdx", "utf8");
+test("a crafted draft passes every rule", async () => assert.deepEqual(await m.deskCheck(idea(), work({ draft: crafted() })), []));
+test("no photo, no piece", () => assert.match(craft({}, { photo: undefined }), /No photo/));
+test("a pick needs a real price", () => assert.match(craft({}, withDetails({ price: "Check with the venue" })), /no actual price/));
+test("a pick must link past the round-ups", () => {
+  const w = work(); const urls = [...SITES, "https://londonist.com/x"];
+  assert.match(craft({}, { places: w.places.map((p) => ({ ...p, urls, details: { ...p.details!, book: "https://londonist.com/x" } })) }), /round-up/);
+  assert.match(craft({}, withDetails({ book: "https://never-opened.com" })), /not a page you opened/);
+});
+test("passing the work to the reader and verbal tics are caught", () => {
+  assert.match(craft({ excerpt: "Check with the venue for prices." }), /Passes the work/);
+  assert.match(craft({ body: `${crafted().body}\n\nIf you like it, stay. If you hate it, leave. If you must, run.` }), /Tic: 3 sentences starting/);
+  assert.match(craft({ body: `${crafted().body}\n\nYou know who you are.` }), /one-line paragraphs/);
+});
+test("one vote per website, and no unsourced facts", async () => {
+  const urls = [SITES[0], "https://blog.example.com/z", "https://www.locoweekend.com/x"];
+  assert.equal(pack({ places: work().places.map((p) => ({ ...p, urls })) }).places[0].mentions, 1);
+  assert.match((await m.deskCheck(idea(), work({ facts: [{ claim: "x", quote: "", url: "nope" }] }))).join("\n"), /without a quote/);
+});
+test("the page it writes compiles, loads and carries the credit", async () => {
+  const mdx = m.toMdx(idea(), crafted(), pack(), PHOTO);
   await (await import("@mdx-js/mdx")).compile(mdx);
-  assert.match(mdx, /Photo: Jo Smith, CC BY-SA 4\.0, via \[Wikimedia Commons\]\(https:\/\/commons\.wikimedia\.org\/wiki\/File:Rye_Lane_%28Peckham%29\.jpg\)/);
+  assert.equal((mdx.match(/<PickFacts /g) ?? []).length, 5);
+  m.publish(idea(), crafted(), pack(), PHOTO);
   const { getArticleBySlug } = await import("../../src/lib/articles");
-  assert.equal(getArticleBySlug("cheap-lunch-in-peckham")?.title, "Cheap Lunch in Peckham");
-  assert.match(m.report([result], [], 1), /\/articles\/cheap-lunch-in-peckham/);
-});
-
-test("a piece the editor keeps rejecting is held, not filed", async () => {
-  const bad = { unsupported: [{ sentence: "x", reason: "y" }], quality: 4, notes: [] };
-  const { client } = fakeClient({ submit_pack: [rawPack()], submit_draft: [draft(), draft(), draft()], submit_verdict: [bad, bad, bad] });
-  const result = await m.producePiece(m.createLlm(client), idea({ slug: "held-piece" }), [], photoFetch);
-  assert.ok(Array.isArray(result));
-  assert.ok(!fs.existsSync("src/content/articles/london/held-piece.mdx"));
-});
-
-test("the chat desk counts one vote per website and refuses unsourced work", async () => {
-  const { deskCheck, packFrom } = await import("../desk");
-  const raw = rawPack();
-  const work = { ...raw, places: raw.places.map((p) => ({ ...p, urls: SITES })), draft: draft() };
-  assert.deepEqual(await deskCheck(idea(), work), []);
-  const weak = { ...work, places: work.places.map((p) => ({ ...p, urls: [SITES[0], "https://blog.example.com/z", "https://www.locoweekend.com/x"] })) };
-  assert.equal(packFrom(weak).places[0].mentions, 1);
-  assert.match((await deskCheck(idea(), weak)).join("\n"), /enough/);
-  assert.match((await deskCheck(idea(), { ...work, facts: [{ claim: "x", quote: "", url: "nope" }] })).join("\n"), /without a quote/);
+  assert.equal(getArticleBySlug("cheap-lunch-in-peckham")?.imageCredit, "Jo, CC BY 4.0");
 });

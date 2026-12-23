@@ -5,12 +5,13 @@
  *   pnpm desk check <slug> <work.json>   run every rule on a draft
  *   pnpm desk file <slug> <work.json>    check, then write the page
  *   pnpm desk hold <slug> <reason>  park a piece that is not good enough
- * work.json: { facts: [{claim, quote, url}], places: [{name, area, why, urls}], gaps: [], draft: {...} }
+ * work.json: { facts: [{claim, quote, url}], places: [{name, area, why, urls, details: {when, where, price, book}}],
+ *   gaps: [], photo: {image, alt, credit, source}, draft: {...} }
  */
 import fs from "node:fs";
 import { getArticleBySlug, getArticleHref } from "../src/lib/articles";
 import londonRoutes from "../src/lib/london-routes.json";
-import { ruleProblems } from "./check";
+import { craftProblems, ruleProblems } from "./check";
 import { CITIES, CITY_ROTATION, FORMATS, SERIES, settings } from "./config";
 import { addIdeas, choose, formatNeed, openIdeas, type RawIdea } from "./plan";
 import { publish } from "./publish";
@@ -18,10 +19,10 @@ import { packProblems } from "./research";
 import { dueStanding } from "./standing";
 import { findIdea, loadMap, saveMap } from "./state";
 import { siteOf, today } from "./text";
-import type { Draft, Fact, Idea, Pack, Place } from "./types";
-import { linkTargets } from "./write";
+import type { Draft, Fact, Idea, Pack, Photo, Place } from "./types";
+import { linkTargets } from "./links";
 
-export interface Work { facts: Omit<Fact, "id">[]; places: Place[]; gaps?: string[]; draft: Draft }
+export interface Work { facts: Omit<Fact, "id">[]; places: Place[]; gaps?: string[]; draft: Draft; photo?: Photo }
 
 const isWeb = (url: string) => /^https?:\/\/[^\s]+$/.test(url) && URL.canParse(url) && siteOf(url) !== "locoweekend.com";
 
@@ -45,7 +46,7 @@ export async function deskCheck(idea: Idea, work: Work): Promise<string[]> {
   const pack = packFrom(work);
   const problems = [...pack.rejected, ...packProblems(idea, pack)];
   if (!work.draft) return [...problems, "No draft"];
-  return [...problems, ...(await ruleProblems(idea, work.draft, pack, linkTargets(idea)))];
+  return [...problems, ...(await ruleProblems(idea, work.draft, pack, linkTargets(idea))), ...craftProblems(work.draft, pack, work.photo)];
 }
 
 function brief(idea: Idea) {
@@ -98,7 +99,7 @@ async function main() {
       return;
     }
     if (command === "check") return console.log("READY");
-    const file = publish(idea, work.draft, null);
+    const file = publish(idea, work.draft, packFrom(work), work.photo!);
     Object.assign(idea, { status: "written", writtenAt: today(), heldReasons: undefined });
     saveMap(map);
     console.log(`Filed ${file}\nAddress ${getArticleHref(getArticleBySlug(idea.slug)!)}  City ${CITIES[idea.city].name}`);

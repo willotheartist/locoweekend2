@@ -15,4 +15,4 @@ The site's one true address is `https://www.locoweekend.com`, matching the Verce
 
 `/api/generate-article` needs `Authorization: Bearer $GENERATE_ARTICLE_KEY` outside local development.
 
-`pnpm magazine` is the same pipeline run through the Anthropic API instead of chat. It is optional and needs `ANTHROPIC_API_KEY`.
+Every piece needs a licensed photo saved in `public/images/london`, and every pick needs a date, address, published price and a link to the venue, organiser or ticket seller. `agent/check.ts` rejects drafts that miss any of these, tell readers to "check with the venue", or lean on verbal tics.

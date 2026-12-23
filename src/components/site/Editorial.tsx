@@ -21,7 +21,7 @@ export function StoryImage({
     <div className="story-image">
       <Image
         src={article.image}
-        alt={article.title}
+        alt={article.imageAlt || article.title}
         fill
         priority={priority}
         sizes={sizes}

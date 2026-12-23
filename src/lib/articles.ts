@@ -19,6 +19,10 @@ export interface ArticleMeta {
   updatedAt?: string;
   readTime: string;
   image?: string;
+  imageAlt?: string;
+  /** Photographer and licence, shown under the picture. */
+  imageCredit?: string;
+  imageCreditUrl?: string;
   featured?: boolean;
   /** Short label for breadcrumbs and hub listings. Falls back to `title`. */
   shortTitle?: string;
@@ -166,6 +170,9 @@ export function getAllArticles(): ArticleMeta[] {
         updatedAt: (meta.updatedAt as string) || undefined,
         readTime: (meta.readTime as string) || "5 min",
         image: (meta.image as string) || undefined,
+        imageAlt: (meta.imageAlt as string) || undefined,
+        imageCredit: (meta.imageCredit as string) || undefined,
+        imageCreditUrl: (meta.imageCreditUrl as string) || undefined,
         featured: meta.featured === true,
         shortTitle: (meta.shortTitle as string) || undefined,
         hubEyebrow: (meta.hubEyebrow as string) || undefined,

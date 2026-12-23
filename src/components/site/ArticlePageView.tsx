@@ -285,7 +285,7 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
             sizes="(min-width: 1280px) 1200px, 100vw"
           />
           <p className="article-image-caption">
-            {article.city} / {article.category}
+            {article.imageCredit ? <>Photo: {article.imageCreditUrl ? <a href={article.imageCreditUrl}>{article.imageCredit}</a> : article.imageCredit}</> : <>{article.city} / {article.category}</>}
           </p>
         </div>
       )}

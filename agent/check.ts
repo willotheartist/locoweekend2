@@ -2,17 +2,16 @@ import { compile } from "@mdx-js/mdx";
 import fs from "node:fs";
 import path from "node:path";
 import { getAllArticles, getArticlePath } from "../src/lib/articles";
-import { FORMATS, settings } from "./config";
-import type { Llm } from "./llm";
-import type { Draft, Idea, Pack } from "./types";
-import type { LinkTarget } from "./write";
+import { FORMATS, ROUNDUPS } from "./config";
+import type { Draft, Idea, Pack, Photo } from "./types";
+import type { LinkTarget } from "./links";
 import { canonicalUrl, contains, norm, prose, shingles, siteOf, today, words } from "./text";
 
 const FIRST_HAND = /\b(we|i)\s+(visited|went|ate|tried|ordered|drank|sat|stayed|queued|tasted|sampled|watched|heard|spoke|interviewed|saw)\b|\b(on|during) (our|my) visit\b|\btold (us|me|locoweekend)\b/i;
 const FILLER = ["hidden gem", "something for everyone", "in today's fast-paced", "look no further", "nestled in", "vibrant tapestry", "whether you're a", "in conclusion", "bustling", "here's the thing", "a testament to"];
 
 function numbersIn(value: string): string[] {
-  return (value.match(/\d[\d.,:]*\d|\d/g) ?? []).map((n) => n.replace(/,(?=\d{3}\b)/g, "").replace(/([.:])00$/, "").replace(/^0+(?=\d)/, ""));
+  return (value.match(/\d[\d.,:]*\d|\d/g) ?? []).map((n) => n.replace(/,(?=\d{3}\b)/g, "").replace(/([.:])00$/, "").replace(/(\.\d)0$/, "$1").replace(/^0+(?=\d)/, ""));
 }
 
 function linksIn(markdown: string): string[] {
@@ -62,7 +61,8 @@ export async function ruleProblems(idea: Idea, draft: Draft, pack: Pack, links: 
   // Numbers: every figure must appear in a verified quote. Small bare counts are the writer's own.
   const allowed = new Set(numbersIn([...pack.facts.map((f) => f.quote), today()].join(" ")));
   const strange = new Set<string>();
-  const visible = prose(everything).replace(/^\s*\d+\.\s/gm, " ");
+  const strips = pack.places.filter((p) => draft.picks.some((n) => norm(n) === norm(p.name))).map((p) => `${p.details?.when} ${p.details?.price}`).join("\n");
+  const visible = prose(`${everything}\n\n${strips}`).replace(/^\s*\d+\.\s/gm, " ");
   for (const match of visible.matchAll(/([£€$]?)\s?(\d[\d.,:]*\d|\d)/g)) {
     const [n] = numbersIn(match[2]);
     if (allowed.has(n) || (!match[1] && /^\d{1,2}$/.test(n) && Number(n) <= 10)) continue;
@@ -104,35 +104,53 @@ export async function ruleProblems(idea: Idea, draft: Draft, pack: Pack, links: 
   return problems;
 }
 
-interface Verdict { unsupported: { sentence: string; reason: string }[]; quality: number; notes: string[] }
+export const PICK = /^\[\[pick: (.+?)\]\]$/gm;
+const PASS_THE_BUCK = /\bcheck (?:with|the|their|its|before|prices?|times?)\b|\bconfirm (?:with|before|directly)\b/gi;
 
-/** A second read by a sub-editor who sees only the draft and the evidence. */
-export async function editorProblems(llm: Llm, idea: Idea, draft: Draft, pack: Pack): Promise<{ problems: string[]; quality: number }> {
-  const text = { type: "string" };
-  const { value } = await llm.ask<Verdict>({
-    system: "You are LocoWeekend's sub-editor and fact-checker. You did not write this and owe the writer nothing. A wrong address or an invented reputation is a failure; a dull paragraph is a smaller one.",
-    submit: { name: "submit_verdict", description: "Hand in the verdict.", schema: {
-      type: "object", required: ["unsupported", "quality", "notes"],
-      properties: {
-        unsupported: { type: "array", items: { type: "object", required: ["sentence", "reason"], properties: { sentence: text, reason: text } } },
-        quality: { type: "number", description: "0-10. 7 = a good editor would run it. 5 = competent but generic." },
-        notes: { type: "array", items: text, description: "The most important fixes, if below 7." },
-      },
-    } },
-    prompt: `Today is ${today()}. Reader's question: ${idea.keyword}
+const count = (value: string, pattern: RegExp) => (value.match(pattern) ?? []).length;
 
-1. List every factual statement the evidence does not support, including ones attached to the wrong place, date or person, and any suggestion that we were there. Openly editorial opinions and plain advice are fine.
-2. Score it: does it answer the question at once, choose rather than list, say something the usual results do not, and sound like a person?
+/** What separates a guide people use from a list somebody generated. */
+export function craftProblems(draft: Draft, pack: Pack, photo: Photo | null | undefined): string[] {
+  const problems: string[] = [];
+  const body = draft.body ?? "";
 
-EVIDENCE
-${pack.facts.map((f) => `${f.claim} | "${f.quote}" | ${f.url}`).join("\n")}
-${pack.places.map((p) => `${p.name}, ${p.area}: named by ${p.mentions} websites (${p.domains.join(", ")})`).join("\n")}
+  if (!photo?.image || !photo.alt || !photo.credit || !photo.source) problems.push("No photo: every piece needs a picture with alt text, credit and source");
+  else if (!photo.image.startsWith("/images/") || photo.image.includes("..") || !fs.existsSync(path.join(process.cwd(), "public", photo.image))) problems.push(`Photo file not found in public: ${photo.image}`);
+  else if (/[{}<>]/.test(photo.alt + photo.credit) || !/^https:\/\//.test(photo.source)) problems.push("Photo alt, credit or source is malformed");
 
-DRAFT
-${JSON.stringify(draft, null, 1)}`,
-  });
-  const quality = Number(value.quality) || 0;
-  const problems = (value.unsupported ?? []).map((u) => `Unsupported: "${u.sentence}" (${u.reason})`);
-  if (quality < settings.minQuality) problems.push(`Quality ${quality}/10, needs ${settings.minQuality}`, ...(value.notes ?? []));
-  return { problems, quality };
+  const marks = [...body.matchAll(PICK)];
+  for (const name of draft.picks) {
+    const place = pack.places.find((p) => norm(p.name) === norm(name));
+    const d = place?.details;
+    if (!d?.when || !d.where || !d.price || !d.book) { problems.push(`${name}: needs when, where, price and a booking link`); continue; }
+    if (/[{}<>]/.test(Object.values(d).join(""))) problems.push(`${name}: details contain code`);
+    if (!/£|\bfree\b/i.test(d.price)) problems.push(`${name}: no actual price. Find it or drop the pick`);
+    if (!place!.urls.some((u) => canonicalUrl(u) === canonicalUrl(d.book))) problems.push(`${name}: the booking link is not a page you opened`);
+    else if (ROUNDUPS.includes(siteOf(d.book))) problems.push(`${name}: links to a round-up. Use the venue, organiser or ticket seller`);
+
+    const index = marks.findIndex((m) => norm(m[1]) === norm(name));
+    if (index < 0) { problems.push(`${name}: put [[pick: ${name}]] on its own line under its heading`); continue; }
+    const rest = body.slice(marks[index].index! + marks[index][0].length);
+    const length = words(prose(rest.split(/^#{2,3}\s|^\[\[pick: /m)[0])).length;
+    if (length < 35) problems.push(`${name}: only ${length} words. Say what it is and why it earns its place`);
+    if (length > 140) problems.push(`${name}: ${length} words. Tighten to under 140`);
+  }
+  for (const mark of marks) if (!draft.picks.some((name) => norm(name) === norm(mark[1]))) problems.push(`[[pick: ${mark[1]}]] is not in picks`);
+
+  const text = [draft.excerpt, body, ...draft.faq.map((f) => f.a)].join("\n");
+  const buck = text.match(PASS_THE_BUCK);
+  if (buck) problems.push(`Passes the work to the reader: ${[...new Set(buck)].join(", ")}. Find the answer or leave it out`);
+  const visible = prose(body);
+  const habits: [string, number, number][] = [
+    ["sentences starting 'If you'", count(visible, /(?:^|[.!?:]\s+)If (?:you|that|your)\b/gm), 2],
+    ["'X, not Y' constructions", count(visible, /,\s+not\s+\w/g), 1],
+    ["orders starting Don't, Skip, Go or Take", count(visible, /(?:^|[.!?]\s+)(?:Don['’]t|Skip|Go|Take|Wear|Pick)\b/gm), 4],
+    ["one-line paragraphs", body.split(/\n\s*\n/).filter((p) => !/^[#|\-[*>]/.test(p.trim()) && words(prose(p)).length > 0 && words(prose(p)).length < 9).length, 0],
+    ["tables", count(body, /^\|[\s:|-]+\|$/gm), 1],
+  ];
+  for (const [label, found, limit] of habits) if (found > limit) problems.push(`Tic: ${found} ${label}, limit ${limit}`);
+
+  const method = body.split(/^## /m).find((part) => /^(How we chose|Sources)/i.test(part));
+  if (method && words(prose(method)).length > 60) problems.push("The method note is over 60 words. Nobody came for that");
+  return problems;
 }

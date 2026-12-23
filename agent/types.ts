@@ -32,7 +32,13 @@ export interface Page { url: string; title: string; text: string }
 
 export interface Fact { id: string; claim: string; quote: string; url: string }
 
-export interface Place { name: string; area: string; why: string; urls: string[] }
+/** What the reader needs to actually go. Printed as a strip under the pick. */
+export interface PickDetails { when: string; where: string; price: string; book: string }
+
+export interface Place { name: string; area: string; why: string; urls: string[]; details?: PickDetails }
+
+/** A picture we hold in public/, with the credit its licence requires. */
+export interface Photo { image: string; alt: string; credit: string; source: string }
 
 export interface VerifiedPlace extends Place { mentions: number; domains: string[] }
 

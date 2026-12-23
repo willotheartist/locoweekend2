@@ -1508,3 +1508,46 @@ dialog::backdrop {
   font-size: 13px;
   white-space: nowrap;
 }
+
+.pick-facts {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 1fr auto;
+  margin: 14px 0 18px;
+  border-block: 1px solid #111;
+}
+.pick-facts > div {
+  padding: 10px 14px 10px 0;
+}
+.pick-facts > div + div {
+  border-left: 1px solid #ddd;
+  padding-left: 14px;
+}
+.pick-facts dt {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #626262;
+}
+.pick-facts dd {
+  margin: 2px 0 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.pick-facts-link {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .pick-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pick-facts > div:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .pick-facts > div:nth-child(n + 3) {
+    border-top: 1px solid #ddd;
+  }
+}

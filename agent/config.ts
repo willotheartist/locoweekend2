@@ -22,11 +22,11 @@ export interface FormatSpec {
 
 export const FORMATS: Record<Format, FormatSpec> = {
   gigs: {
-    weekly: 10, minWords: 600, maxWords: 1300, minFacts: 10, minDomains: 3, minPlaces: 4, minMentions: 1, category: "Music",
+    weekly: 10, minWords: 450, maxWords: 1000, minFacts: 10, minDomains: 3, minPlaces: 4, minMentions: 1, category: "Music",
     brief: "Upcoming gigs worth leaving the house for: one scene, venue type, neighbourhood or stretch of dates. Say who each night suits and why it made the cut. Dates, venue and price for each, where sourced.",
   },
   festivals: {
-    weekly: 4, minWords: 700, maxWords: 1600, minFacts: 10, minDomains: 3, minPlaces: 3, minMentions: 1, category: "Music",
+    weekly: 4, minWords: 500, maxWords: 1200, minFacts: 10, minDomains: 3, minPlaces: 3, minMentions: 1, category: "Music",
     brief: "Upcoming festivals (music, film, food, books, art). What each is actually for, what it costs, how to get there, and who should skip it.",
   },
   openings: {
@@ -34,15 +34,15 @@ export const FORMATS: Record<Format, FormatSpec> = {
     brief: "New places: restaurants, bars, shops, galleries, venues opened in roughly the last three months or with a confirmed opening date. What is new about it, who is behind it, what to order or see, what it costs.",
   },
   "best-places": {
-    weekly: 14, minWords: 1000, maxWords: 2400, minFacts: 16, minDomains: 5, minPlaces: 5, minMentions: 3, category: "Food & Drink",
-    brief: "Best places for one specific need (a cheap lunch in Peckham, a first date in Malasaña). Start from what is popular across many independent sources, then choose and argue. Include a comparison table: place, area, go for, price, plan around.",
+    weekly: 14, minWords: 700, maxWords: 1700, minFacts: 16, minDomains: 5, minPlaces: 5, minMentions: 3, category: "Food & Drink",
+    brief: "Best places for one specific need (a cheap lunch in Peckham, a first date in Malasaña). Start from what is popular across many independent sources, then choose and argue.",
   },
   neighbourhood: {
     weekly: 4, minWords: 1000, maxWords: 2400, minFacts: 14, minDomains: 5, minPlaces: 5, minMentions: 2, category: "Travel",
     brief: "Best neighbourhoods for one kind of person or day, or one neighbourhood in depth. What it costs, how to get there, where to eat and drink, what has changed, and who would hate it.",
   },
   weekend: {
-    weekly: 3, minWords: 700, maxWords: 1500, minFacts: 12, minDomains: 4, minPlaces: 5, minMentions: 1, category: "Culture",
+    weekly: 3, minWords: 500, maxWords: 1100, minFacts: 12, minDomains: 4, minPlaces: 5, minMentions: 1, category: "Culture",
     brief: "What to do this weekend in the city: a tight edit across music, film, art, food and free things. Exact dates for everything. This page keeps one URL and is rewritten each week.",
   },
   news: {
@@ -94,26 +94,15 @@ export const CATEGORIES = [
   "Culture", "Music", "Art", "Movies & Series", "Technology", "Affairs", "Politics", "Style", "Food & Drink", "Drinks", "Travel",
 ];
 
-const num = (name: string, fallback: number) => {
-  const raw = process.env[name]?.trim();
-  if (!raw) return fallback;
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) throw new Error(`${name} must be a positive number, got "${raw}"`);
-  return value;
-};
-
 export const settings = {
-  model: process.env.MAGAZINE_MODEL?.trim() || "claude-sonnet-5-6",
-  piecesPerRun: num("MAGAZINE_PIECES", 8),
-  /** The run stops starting new model calls once its estimated spend passes this. */
-  budgetUsd: num("MAGAZINE_BUDGET_USD", 15),
-  /** USD per million tokens, for the estimate only. Set these to your model's list price. */
-  priceIn: num("MAGAZINE_PRICE_IN", 3),
-  priceOut: num("MAGAZINE_PRICE_OUT", 15),
-  /** Clusters the planner keeps ready per city before it stops researching new ones. */
+  piecesPerRun: 8,
+  /** Fresh ideas kept ready before the agent stops looking for more. */
   minBacklog: 20,
-  maxRepairs: 2,
-  minQuality: 7,
-  refreshAfterDays: 90,
   author: "LocoWeekend",
 };
+
+/** Useful for finding things. Never the place we send a reader to book, and never the only source for a pick. */
+export const ROUNDUPS = [
+  "londonist.com", "secretldn.com", "timeout.com", "surreyextra.uk", "londontravelgeek.co.uk", "songkick.com",
+  "ianvisits.co.uk", "musicfestivalwizard.com", "londondrum.com", "londontravelplanning.com", "tripadvisor.co.uk",
+];
