@@ -13,7 +13,7 @@ import {
   getArticleUrl,
   getRecommendedArticles,
   getRelatedArticles,
-
+  isExpired,
 } from "@/lib/articles";
 import type { ArticleMeta } from "@/lib/articles";
 import { SectionHeading, StoryCard, StoryImage } from "./Editorial";
@@ -37,7 +37,7 @@ function plainText(value: string): string {
 }
 
 const PATRICK_DUROY_HREF = "/authors/patrick-duroy";
-const PATRICK_DUROY_URL = "https://locoweekend.com/authors/patrick-duroy";
+const PATRICK_DUROY_URL = "https://www.locoweekend.com/authors/patrick-duroy";
 
 function getAuthorHref(author: string): string | null {
   return author === "Patrick Duroy" ? PATRICK_DUROY_HREF : null;
@@ -53,6 +53,7 @@ export function buildMetadataForArticle(article: ArticleMeta): Metadata {
   const url = getArticleUrl(article.slug);
   const image = getArticleSocialImageUrl(article);
   const authorUrl = getAuthorUrl(article.author);
+  const index = !isExpired(article);
 
   return {
     title,
@@ -60,10 +61,10 @@ export function buildMetadataForArticle(article: ArticleMeta): Metadata {
     keywords: buildArticleKeywords(article),
     alternates: { canonical: url },
     robots: {
-      index: true,
+      index,
       follow: true,
       googleBot: {
-        index: true,
+        index,
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
@@ -149,11 +150,11 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
       name: "LocoWeekend",
       logo: {
         "@type": "ImageObject",
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
       },
     },
     mainEntityOfPage: articleUrl,
-    isPartOf: { "@type": "CollectionPage", "@id": `https://locoweekend.com${parent.href}`, name: parent.title },
+    isPartOf: { "@type": "CollectionPage", "@id": `https://www.locoweekend.com${parent.href}`, name: parent.title },
     datePublished: article.date,
     dateModified: article.updatedAt || article.date,
     image: [imageUrl],
@@ -170,13 +171,13 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
         "@type": "ListItem",
         position: 1,
         name: "LocoWeekend",
-        item: "https://locoweekend.com/",
+        item: "https://www.locoweekend.com/",
       },
       ...ancestors.map((ancestor, index) => ({
         "@type": "ListItem",
         position: index + 2,
         name: ancestor.title,
-        item: `https://locoweekend.com${ancestor.href}`,
+        item: `https://www.locoweekend.com${ancestor.href}`,
       })),
       {
         "@type": "ListItem",
@@ -255,6 +256,7 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
       <header className="article-header">
         <div className="article-meta">
           <Link href={sectionHref}>{sectionLabel}</Link>
+          {article.series && <span>{article.series}</span>}
           {article.category !== sectionLabel && <span>{article.category}</span>}
           <time dateTime={article.date}>{formattedDate}</time>
         </div>
@@ -273,7 +275,7 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
           </span>
           <span>{article.readTime} read</span>
         </div>
-        <ShareActions url={articleUrl} title={article.title} />
+        <ShareActions url={articleUrl} title={article.title} picks={article.city === "London" ? picks.map((pick) => pick.name) : []} />
       </header>
       {article.image && (
         <div className="article-hero">
@@ -283,7 +285,7 @@ export async function ArticlePageView({ article }: { article: ArticleMeta }) {
             sizes="(min-width: 1280px) 1200px, 100vw"
           />
           <p className="article-image-caption">
-            {article.city} / {article.category}
+            {article.imageCredit ? <>Photo: {article.imageCreditUrl ? <a href={article.imageCreditUrl}>{article.imageCredit}</a> : article.imageCredit}</> : <>{article.city} / {article.category}</>}
           </p>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { timingSafeEqual } from "crypto";
 import { generateArticle, type GenerateInput } from "@/lib/generate-article";
 
 export const runtime = "nodejs";
@@ -20,7 +21,19 @@ function parsesBack(mdx: string): boolean {
   }
 }
 
+/** Each call spends API credit, so production needs a key. Open only in local development. */
+function allowed(req: NextRequest): boolean {
+  if (process.env.NODE_ENV === "development") return true;
+  const secret = process.env.GENERATE_ARTICLE_KEY;
+  if (!secret) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 export async function POST(req: NextRequest) {
+  if (!allowed(req)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   try {
     const body = (await req.json()) as Partial<GenerateInput> & { save?: boolean };
 

@@ -4,8 +4,10 @@ import Link from "next/link";
 import {
   getAllArticles,
   getArticleHref,
+  isExpired,
   type ArticleMeta,
 } from "@/lib/articles";
+import { londonArticles } from "@/lib/article-collections";
 import {
   Byline,
   categoryName,
@@ -35,12 +37,12 @@ export const metadata: Metadata = {
     title: "LocoWeekend · Culture, Affairs & Anything Interesting",
     description:
       "Independent street magazine covering culture, affairs, film, food, cities, and anything interesting.",
-    url: "https://locoweekend.com/",
+    url: "https://www.locoweekend.com/",
     siteName: "LocoWeekend",
     type: "website",
     images: [
       {
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
         width: 1200,
         height: 630,
         alt: "LocoWeekend",
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
     title: "LocoWeekend · Culture, Affairs & Anything Interesting",
     description:
       "Independent street magazine covering culture, affairs, film, food, cities, and anything interesting.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 
@@ -64,21 +66,26 @@ function select(articles: ArticleMeta[], slugs: string[]) {
 }
 
 export default function HomePage() {
-  const articles = getAllArticles();
+  // Finished events stay readable at their address but are never promoted.
+  const articles = getAllArticles().filter((article) => !isExpired(article));
   const lead =
-    articles.find(
-      (article) => article.slug === "too-good-for-tourists",
-    ) || articles[0];
+    // The weekend guide leads as soon as it exists.
+    articles.find((article) => article.slug === "things-to-do-in-london-this-weekend") ||
+    articles.find((article) => article.slug === "is-shoreditch-still-cool") ||
+    articles[0];
   const picks = select(articles, [
     "the-bar-you-only-find-twice",
     "placebo-are-still-here",
-    "english-teacher-join-victoria-park-bill",
-    "how-long-does-it-take-to-build-an-mvp-uk-2026",
+    "too-good-for-tourists",
+    "top-30-pubs-in-london",
   ]);
   const secondary = select(articles, [
     "hawala-the-invisible-bank",
     "the-hotel-lobby-as-coworking-space",
   ]);
+  const london = londonArticles()
+    .filter((article) => !isExpired(article) && article.slug !== lead.slug && !picks.includes(article))
+    .slice(0, 8);
   const latest = articles
     .filter(
       (article) =>
@@ -181,6 +188,18 @@ export default function HomePage() {
           </Link>
         </aside>
       </div>
+      {london.length > 0 && (
+        <section className="home-section" aria-labelledby="london-heading">
+          <SectionHeading id="london-heading" href="/london">
+            London. What’s worth doing.
+          </SectionHeading>
+          <div className="story-grid">
+            {london.map((article) => (
+              <StoryCard key={article.slug} article={article} />
+            ))}
+          </div>
+        </section>
+      )}
       <section className="home-section" aria-labelledby="culture-heading">
         <SectionHeading id="culture-heading" href="/culture">
           Culture

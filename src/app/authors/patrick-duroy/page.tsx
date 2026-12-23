@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAllArticles, getArticleHref } from "@/lib/articles";
 
 const AUTHOR_NAME = "Patrick Duroy";
-const AUTHOR_URL = "https://locoweekend.com/authors/patrick-duroy";
+const AUTHOR_URL = "https://www.locoweekend.com/authors/patrick-duroy";
 const AUTHOR_DESCRIPTION =
   "Patrick Duroy writes about technology, software, digital products, startups, business and contemporary culture for LocoWeekend.";
 
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     siteName: "LocoWeekend",
     images: [
       {
-        url: "https://locoweekend.com/LWICON.png",
+        url: "https://www.locoweekend.com/LWICON.png",
         width: 1200,
         height: 630,
         alt: "Patrick Duroy at LocoWeekend",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Patrick Duroy | LocoWeekend",
     description: AUTHOR_DESCRIPTION,
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 
@@ -63,7 +63,7 @@ export default function PatrickDuroyPage() {
       worksFor: {
         "@type": "Organization",
         name: "LocoWeekend",
-        url: "https://locoweekend.com/",
+        url: "https://www.locoweekend.com/",
       },
       knowsAbout: [
         "Technology",
@@ -84,7 +84,7 @@ export default function PatrickDuroyPage() {
         "@type": "ListItem",
         position: 1,
         name: "LocoWeekend",
-        item: "https://locoweekend.com/",
+        item: "https://www.locoweekend.com/",
       },
       {
         "@type": "ListItem",

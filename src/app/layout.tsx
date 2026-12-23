@@ -5,7 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { Barlow_Condensed, IBM_Plex_Mono, Crimson_Pro } from "next/font/google";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://locoweekend.com"),
+  metadataBase: new URL("https://www.locoweekend.com"),
   title: {
     default: "LocoWeekend · Culture, Affairs, & anything interesting",
     template: "%s · LocoWeekend",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://locoweekend.com",
+    url: "https://www.locoweekend.com",
     siteName: "LocoWeekend",
     title: "LocoWeekend · Culture, Affairs, & anything interesting",
     description:

@@ -40,6 +40,10 @@ export function allArticles() {
   return getAllArticles();
 }
 
+export function londonArticles() {
+  return getAllArticles().filter((a) => n(a.city) === "london" && n(a.category) !== "business");
+}
+
 export function lisbonArticles() {
   return getAllArticles().filter((a) => n(a.city) === "lisbon");
 }

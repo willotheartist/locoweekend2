@@ -19,16 +19,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Magazine · LocoWeekend",
     description: "Longform LocoWeekend: culture, affairs, politics, systems and city life with a longer memory.",
-    url: "https://locoweekend.com/magazine",
+    url: "https://www.locoweekend.com/magazine",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Magazine · LocoWeekend",
     description: "Longform LocoWeekend: culture, affairs, politics, systems and city life with a longer memory.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

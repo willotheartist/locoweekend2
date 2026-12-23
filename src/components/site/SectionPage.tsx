@@ -15,6 +15,7 @@ type Props = {
   articles: ArticleMeta[];
   children?: React.ReactNode;
   breadcrumb?: React.ReactNode;
+  intro?: React.ReactNode;
 };
 
 export function SectionPage({
@@ -24,6 +25,7 @@ export function SectionPage({
   articles,
   children,
   breadcrumb,
+  intro,
 }: Props) {
   const [featured, ...rest] = articles;
   return (
@@ -32,6 +34,7 @@ export function SectionPage({
         <div className="eyebrow">{breadcrumb || eyebrow}</div>
         <h1>{title}</h1>
         <p className="deck">{description}</p>
+        {intro}
       </header>
       {featured ? (
         <>

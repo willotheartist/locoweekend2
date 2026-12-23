@@ -1,5 +1,6 @@
 import fs from "fs";
 import madridBars from "./madrid-bars.json";
+import londonRoutes from "./london-routes.json";
 import watchRoutes from "./watch-routes.json";
 import { getArticleSection } from "./sections";
 import path from "path";
@@ -18,6 +19,10 @@ export interface ArticleMeta {
   updatedAt?: string;
   readTime: string;
   image?: string;
+  imageAlt?: string;
+  /** Photographer and licence, shown under the picture. */
+  imageCredit?: string;
+  imageCreditUrl?: string;
   featured?: boolean;
   /** Short label for breadcrumbs and hub listings. Falls back to `title`. */
   shortTitle?: string;
@@ -29,10 +34,14 @@ export interface ArticleMeta {
   hubCta?: string;
   /** Drafts render in `pnpm dev` but are excluded from production builds, sitemap and hubs. */
   draft?: boolean;
+  /** Last useful day (YYYY-MM-DD) for dated events. After it the page stays up but leaves search. */
+  expires?: string;
+  /** Recurring series the piece belongs to, e.g. "The £30 Night". */
+  series?: string;
 }
 
 const ARTICLES_DIR = path.join(process.cwd(), "src/content/articles");
-const SITE_URL = "https://locoweekend.com";
+const SITE_URL = "https://www.locoweekend.com";
 
 const BUSINESS_TOPIC_DEFINITIONS = [
   {
@@ -161,12 +170,17 @@ export function getAllArticles(): ArticleMeta[] {
         updatedAt: (meta.updatedAt as string) || undefined,
         readTime: (meta.readTime as string) || "5 min",
         image: (meta.image as string) || undefined,
+        imageAlt: (meta.imageAlt as string) || undefined,
+        imageCredit: (meta.imageCredit as string) || undefined,
+        imageCreditUrl: (meta.imageCreditUrl as string) || undefined,
         featured: meta.featured === true,
         shortTitle: (meta.shortTitle as string) || undefined,
         hubEyebrow: (meta.hubEyebrow as string) || undefined,
         hubBlurb: (meta.hubBlurb as string) || undefined,
         hubCta: (meta.hubCta as string) || undefined,
         draft: meta.draft === true,
+        expires: (meta.expires as string) || undefined,
+        series: (meta.series as string) || undefined,
         keywords: Array.isArray(meta.keywords)
           ? (meta.keywords as unknown[]).filter((k): k is string => typeof k === "string")
           : undefined,
@@ -177,6 +191,11 @@ export function getAllArticles(): ArticleMeta[] {
   return articles.sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
+}
+
+/** True once a dated event piece is over. Evaluated at build time, so it updates with each deploy. */
+export function isExpired(article: Pick<ArticleMeta, "expires">): boolean {
+  return !!article.expires && article.expires < new Date().toISOString().slice(0, 10);
 }
 
 export function getArticleBySlug(slug: string): ArticleMeta | undefined {
@@ -217,6 +236,8 @@ export function isBusinessArticle(article: Pick<ArticleMeta, "category">): boole
 export function getArticleHref(article: Pick<ArticleMeta, "slug" | "category">): string {
   const watchPath = watchRoutes[article.slug as keyof typeof watchRoutes];
   if (watchPath) return `/movies-series/${watchPath}`;
+  const london = londonRoutes[article.slug as keyof typeof londonRoutes];
+  if (london) return `/london/${london.path}`;
   const barSlug = madridBars[article.slug as keyof typeof madridBars];
   if (barSlug) return `/madrid/bars/${barSlug}`;
   return isBusinessArticle(article)
@@ -227,6 +248,7 @@ export function getArticleHref(article: Pick<ArticleMeta, "slug" | "category">):
 export function getArticleParent(article: ArticleMeta) {
   const watchPath = watchRoutes[article.slug as keyof typeof watchRoutes];
   if (watchPath?.startsWith("netflix/")) return { title: "Netflix", href: "/movies-series/netflix" };
+  if (article.slug in londonRoutes) return { title: "London", href: "/london" };
   if (article.slug in madridBars) {
     return { title: "Bars", href: "/madrid/bars" };
   }

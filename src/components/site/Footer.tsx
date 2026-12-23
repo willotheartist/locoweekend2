@@ -8,6 +8,7 @@ const explore = [
   ["Dead Stock", "/dead-stock"],
   ["Our picks", "/picks"],
   ["Guides", "/guides"],
+  ["London", "/london"],
   ["Lisbon", "/lisbon"],
   ["Madrid", "/madrid"],
   ["Search", "/search"],

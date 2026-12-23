@@ -23,16 +23,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Madrid · LocoWeekend",
     description: "A sharper Madrid city guide covering neighbourhoods, cocktail bars, wine bars, cafés, breakfast spots, bookshops, streets and the night energy.",
-    url: "https://locoweekend.com/madrid",
+    url: "https://www.locoweekend.com/madrid",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Madrid · LocoWeekend",
     description: "A sharper Madrid city guide covering neighbourhoods, cocktail bars, wine bars, cafés, breakfast spots, bookshops, streets and the night energy.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 

@@ -5,7 +5,7 @@ import madridBars from "@/lib/madrid-bars.json";
 
 const title = "Madrid Bars: Cocktail Bars, Wine Bars & Where to Go";
 const description = "Find your kind of night in Madrid. Explore our guides to must-visit bars, cocktail bars and wine bars, then plan the rest of your evening by neighbourhood.";
-const url = "https://locoweekend.com/madrid/bars";
+const url = "https://www.locoweekend.com/madrid/bars";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
   robots: { index: true, follow: true },
@@ -24,11 +24,11 @@ export default function MadridBarsPage() {
   });
   const schema = [
     { "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, url, name: title, description,
-      isPartOf: { "@type": "CollectionPage", "@id": "https://locoweekend.com/madrid", name: "Madrid" },
-      mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: articles.map((article, index) => ({ "@type": "ListItem", position: index + 1, name: article.title, url: `https://locoweekend.com${getArticleHref(article)}` })) } },
+      isPartOf: { "@type": "CollectionPage", "@id": "https://www.locoweekend.com/madrid", name: "Madrid" },
+      mainEntity: { "@type": "ItemList", numberOfItems: articles.length, itemListElement: articles.map((article, index) => ({ "@type": "ListItem", position: index + 1, name: article.title, url: `https://www.locoweekend.com${getArticleHref(article)}` })) } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://locoweekend.com/" },
-      { "@type": "ListItem", position: 2, name: "Madrid", item: "https://locoweekend.com/madrid" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.locoweekend.com/" },
+      { "@type": "ListItem", position: 2, name: "Madrid", item: "https://www.locoweekend.com/madrid" },
       { "@type": "ListItem", position: 3, name: "Bars", item: url },
     ] },
   ];

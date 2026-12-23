@@ -19,16 +19,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Dead Stock · LocoWeekend",
     description: "Vintage, menswear, design leftovers, aesthetic shifts and the kind of culture that still has texture in the seams.",
-    url: "https://locoweekend.com/dead-stock",
+    url: "https://www.locoweekend.com/dead-stock",
     siteName: "LocoWeekend",
     type: "website",
-    images: [{ url: "https://locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
+    images: [{ url: "https://www.locoweekend.com/LWICON.png", width: 1200, height: 630, alt: "LocoWeekend" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Dead Stock · LocoWeekend",
     description: "Vintage, menswear, design leftovers, aesthetic shifts and the kind of culture that still has texture in the seams.",
-    images: ["https://locoweekend.com/LWICON.png"],
+    images: ["https://www.locoweekend.com/LWICON.png"],
   },
 };
 
